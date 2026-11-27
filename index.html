@@ -30,13 +30,6 @@
     padding: 8px;
     z-index: 10;
   }
-  .task-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-  }
   .task {
     font-size: 22px;
     color: #1a3a5c;
@@ -44,24 +37,6 @@
     text-align: center;
   }
   .task .target { color: #2e8b57; font-size: 26px; }
-  .speak-btn {
-    background: #ffffff;
-    border: 2px solid #a8c8e0;
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    flex-shrink: 0;
-  }
-  .speak-btn:active {
-    transform: scale(0.92);
-    background: #eaf4fb;
-  }
   .level-label {
     font-size: 15px;
     color: #7a8b9a;
@@ -146,24 +121,42 @@
   .bottom-zone {
     flex: 0 0 16%;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     width: 100%;
     padding: 0 12px 12px;
     z-index: 10;
     position: relative;
   }
+  
+  /* Уменьшенная и выровненная группа */
+  .sheep-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    height: 40px;
+  }
+  
   .sheep {
-    font-size: 55px;
+    font-size: 38px; /* Было 55px */
     line-height: 1;
     transition: transform 0.2s ease;
   }
   .sheep.happy { animation: jump 0.4s ease; }
   @keyframes jump {
     0% { transform: translateY(0); }
-    40% { transform: translateY(-20px); }
+    40% { transform: translateY(-15px); }
     100% { transform: translateY(0); }
   }
+  
+  .game-start-flake {
+    font-size: 32px; /* Было 45px */
+    line-height: 1;
+    display: inline-block;
+  }
+
   .counters {
     display: flex;
     flex-direction: column;
@@ -171,70 +164,55 @@
     gap: 2px;
     font-weight: bold;
     color: #1a3a5c;
+    margin-left: auto;
+    margin-right: 12px;
   }
-  .counters .level-count { font-size: 16px; }
-  .counters .total-count { font-size: 14px; color: #5a6b7a; }
+  .counters .level-count { font-size: 15px; }
+  .counters .total-count { font-size: 13px; color: #5a6b7a; }
 
   .snowman {
     position: relative;
-    width: 70px;
-    height: 120px;
+    width: 60px; /* Уменьшили снеговика */
+    height: 100px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
+    flex-shrink: 0;
   }
   .snowball {
     border-radius: 50%;
     background: #ffffff;
-    border: 3px solid #c9d6e0;
+    border: 2px solid #c9d6e0;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
     box-shadow: inset -4px -4px 8px rgba(168,200,224,0.3);
   }
-  .snowball .flake {
-    font-size: 14px;
-    opacity: 0.7;
-  }
-  .snowball.top {
-    width: 40px;
-    height: 40px;
-    z-index: 3;
-    margin-bottom: -4px;
-  }
-  .snowball.middle {
-    width: 55px;
-    height: 55px;
-    z-index: 2;
-    margin-bottom: -6px;
-  }
-  .snowball.bottom {
-    width: 70px;
-    height: 70px;
-    z-index: 1;
-  }
+  .snowball .flake { font-size: 12px; opacity: 0.7; }
+  .snowball.top { width: 34px; height: 34px; z-index: 3; margin-bottom: -4px; }
+  .snowball.middle { width: 46px; height: 46px; z-index: 2; margin-bottom: -6px; }
+  .snowball.bottom { width: 58px; height: 58px; z-index: 1; }
   .snowball .eye {
     position: absolute;
-    width: 5px;
-    height: 5px;
+    width: 4px; height: 4px;
     background: #1a3a5c;
     border-radius: 50%;
-    top: 12px;
+    top: 10px;
   }
-  .snowball .eye.left { left: 10px; }
-  .snowball .eye.right { right: 10px; }
+  .snowball .eye.left { left: 8px; }
+  .snowball .eye.right { right: 8px; }
   .snowball .carrot {
     position: absolute;
-    top: 19px;
+    top: 16px;
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 14px solid #e67e22;
+    border-left: 3px solid transparent;
+    border-right: 3px solid transparent;
+    border-top: 12px solid #e67e22;
     border-radius: 2px;
   }
   .snowball.hidden { display: none; }
@@ -247,7 +225,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 10px; /* Уменьшили padding */
     text-align: center;
     opacity: 0;
     pointer-events: none;
@@ -258,19 +236,19 @@
     opacity: 1;
     pointer-events: auto;
   }
-  .overlay .big-sheep { font-size: 90px; margin-bottom: 12px; }
+  .overlay .big-sheep { font-size: 70px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 10px;}
   .overlay .overlay-title {
-    font-size: 26px;
+    font-size: 24px;
     color: #1a3a5c;
     font-weight: bold;
     line-height: 1.3;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     max-width: 320px;
   }
   .overlay .overlay-sub {
-    font-size: 17px;
+    font-size: 16px;
     color: #5a6b7a;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     max-width: 300px;
     line-height: 1.4;
   }
@@ -304,28 +282,48 @@
     box-shadow: none;
   }
   .action-btn.secondary:active { transform: scale(0.96); }
-  #startOverlay .overlay-sub { margin-bottom: 28px; }
-  #startOverlay .action-btn { padding: 16px 40px; font-size: 22px; }
+  
+  .listen-btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: bold;
+    background: #ffffff;
+    color: #1a3a5c;
+    border: 3px solid #a8c8e0;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .listen-btn:active { transform: scale(0.96); background: #eaf4fb; }
+  
+  #startOverlay .action-btn { padding: 14px 36px; font-size: 20px; }
 </style>
 </head>
 <body>
 
   <div class="top-zone">
-    <div class="task-row">
-      <div class="task">Собери снежинки с <span class="target">П</span></div>
-      <button class="speak-btn" id="speakTaskBtn" aria-label="Прослушать задание">🔊</button>
-    </div>
+    <div class="task">Собери снежинки с <span class="target">П</span></div>
     <div class="level-label" id="levelLabel">Уровень 1: буквы</div>
   </div>
 
   <div class="game-field" id="gameField"></div>
 
   <div class="bottom-zone">
-    <div class="sheep" id="sheep">🐑</div>
+    <div class="sheep-group">
+      <div class="sheep" id="sheep">🐑</div>
+      <div class="game-start-flake" id="startFlake">❄️</div>
+    </div>
+    
     <div class="counters">
       <div class="level-count" id="levelCounter">Уровень: 0/10</div>
       <div class="total-count" id="totalCounter">Всего: 0</div>
     </div>
+    
     <div class="snowman" id="snowman">
       <div class="snowball top hidden" id="ballTop">
         <div class="eye left"></div>
@@ -342,14 +340,15 @@
   </div>
 
   <div class="overlay show" id="startOverlay">
-    <div class="big-sheep">🐑❄️</div>
+    <div class="big-sheep">🐑 ❄️</div>
     <div class="overlay-title">Овечка и снежинки</div>
     <div class="overlay-sub">Помоги овечке собрать снежинки с буквой П</div>
+    <button class="listen-btn" id="listenTaskBtn">🔊 Послушай задание</button>
     <button class="action-btn" id="startBtn">Начать</button>
   </div>
 
   <div class="overlay" id="levelOverlay">
-    <div class="big-sheep">🐑✨</div>
+    <div class="big-sheep">🐑 ✨</div>
     <div class="overlay-title" id="levelOverlayTitle">Уровень пройден!</div>
     <div class="overlay-sub" id="levelOverlaySub">Ты собрал 10 снежинок</div>
     <div class="btn-group">
@@ -359,7 +358,7 @@
   </div>
 
   <div class="overlay" id="finalOverlay">
-    <div class="big-sheep">🐑⛄</div>
+    <div class="big-sheep">🐑 ⛄</div>
     <div class="overlay-title">Ура! Ты собрал 30 снежинок!<br>Ты настоящий ловец снежинок!</div>
     <button class="action-btn" id="restartBtn">Начать сначала</button>
   </div>
@@ -407,7 +406,7 @@
   const ballTop = document.getElementById('ballTop');
   const ballMiddle = document.getElementById('ballMiddle');
   const ballBottom = document.getElementById('ballBottom');
-  const speakTaskBtn = document.getElementById('speakTaskBtn');
+  const listenTaskBtn = document.getElementById('listenTaskBtn');
 
   let audioCtx = null;
   function initAudio() {
@@ -641,15 +640,9 @@
     speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
   });
 
-  speakTaskBtn.addEventListener('click', (e) => {
+  listenTaskBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    if (currentLevel === 0) {
-      speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
-    } else if (currentLevel === 1) {
-      speak('Собери снежинки со слогами, где есть буква П.');
-    } else {
-      speak('Собери снежинки со словами, где есть буква П.');
-    }
+    speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
   });
 </script>
 </body>
