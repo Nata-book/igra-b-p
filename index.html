@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Овечка и снежинки: П и Б</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, #d6eaf8 0%, #eaf4fb 60%, #f5f0e8 100%);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+  }
+  .top-zone {
+    flex: 0 0 15%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 8px;
+    z-index: 10;
+  }
+  .task {
+    font-size: 22px;
+    color: #1a3a5c;
+    font-weight: bold;
+    text-align: center;
+  }
+  .task .target { color: #2e8b57; font-size: 26px; }
+  .level-label {
+    font-size: 15px;
+    color: #7a8b9a;
+    margin-top: 2px;
+  }
+  .game-field {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .snowflake-letter {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: fall 4s linear forwards;
+  }
+  .snowflake-letter .emoji {
+    position: absolute;
+    font-size: 90px;
+    line-height: 1;
+  }
+  .snowflake-letter .text {
+    position: relative;
+    z-index: 2;
+    font-size: 34px;
+    font-weight: bold;
+    color: #1a3a5c;
+    text-shadow: 0 0 4px #fff, 0 0 8px #fff;
+  }
+  .snowflake-word {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #ffffff;
+    border: 3px solid #a8c8e0;
+    border-radius: 40px;
+    padding: 6px 16px 6px 8px;
+    cursor: pointer;
+    animation: fall 4s linear forwards;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  .snowflake-word .emoji { font-size: 32px; line-height: 1; }
+  .snowflake-word .text {
+    font-size: 28px;
+    font-weight: bold;
+    color: #1a3a5c;
+    white-space: nowrap;
+  }
+  @keyframes fall {
+    from { top: -100px; }
+    to { top: 100%; }
+  }
+  .snowflake-letter.tapped, .snowflake-word.tapped {
+    animation: none;
+    transition: transform 0.2s ease, opacity 0.3s ease;
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  .snowflake-letter.missed, .snowflake-word.missed {
+    animation: none;
+    transition: opacity 0.3s ease;
+    opacity: 0;
+  }
+  .drop {
+    position: absolute;
+    font-size: 40px;
+    line-height: 1;
+    pointer-events: none;
+    animation: dropFall 0.8s ease-in forwards;
+    z-index: 50;
+  }
+  @keyframes dropFall {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(40px) scale(0.6); opacity: 0; }
+  }
+  .bottom-zone {
+    flex: 0 0 20%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 12px 6px;
+    z-index: 10;
+    position: relative;
+  }
+  .sheep {
+    font-size: 60px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+  }
+  .sheep.happy { animation: jump 0.4s ease; }
+  @keyframes jump {
+    0% { transform: translateY(0); }
+    40% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+  }
+  .counters {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-weight: bold;
+    color: #1a3a5c;
+  }
+  .counters .level-count { font-size: 18px; }
+  .counters .total-count { font-size: 16px; color: #5a6b7a; }
+
+  .snowman {
+    position: relative;
+    width: 80px;
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .snowball {
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #c9d6e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: inset -4px -4px 8px rgba(168,200,224,0.3);
+  }
+  .snowball .flake {
+    font-size: 16px;
+    opacity: 0.7;
+  }
+  .snowball.top {
+    width: 44px;
+    height: 44px;
+    z-index: 3;
+    margin-bottom: -4px;
+  }
+  .snowball.middle {
+    width: 60px;
+    height: 60px;
+    z-index: 2;
+    margin-bottom: -6px;
+  }
+  .snowball.bottom {
+    width: 78px;
+    height: 78px;
+    z-index: 1;
+  }
+  .snowball .eye {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    background: #1a3a5c;
+    border-radius: 50%;
+    top: 14px;
+  }
+  .snowball .eye.left { left: 11px; }
+  .snowball .eye.right { right: 11px; }
+  .snowball .carrot {
+    position: absolute;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 16px solid #e67e22;
+    border-radius: 2px;
+  }
+  .snowball.hidden { display: none; }
+
+  .overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(214, 234, 248, 0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 200;
+  }
+  .overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .overlay .big-sheep { font-size: 90px; margin-bottom: 12px; }
+  .overlay .overlay-title {
+    font-size: 26px;
+    color: #1a3a5c;
+    font-weight: bold;
+    line-height: 1.3;
+    margin-bottom: 20px;
+    max-width: 320px;
+  }
+  .overlay .overlay-sub {
+    font-size: 17px;
+    color: #5a6b7a;
+    margin-bottom: 20px;
+    max-width: 300px;
+    line-height: 1.4;
+  }
+  .btn-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .action-btn {
+    padding: 14px 22px;
+    font-size: 19px;
+    font-family: inherit;
+    font-weight: bold;
+    background: #2e8b57;
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(46,139,87,0.4);
+    white-space: nowrap;
+  }
+  .action-btn:active { transform: scale(0.96); }
+  .action-btn.secondary {
+    background: #ffffff;
+    color: #2e8b57;
+    border: 3px solid #2e8b57;
+    box-shadow: none;
+  }
+  .action-btn.secondary:active { transform: scale(0.96); }
+  #startOverlay .overlay-sub { margin-bottom: 28px; }
+  #startOverlay .action-btn { padding: 16px 40px; font-size: 22px; }
+</style>
+</head>
+<body>
+
+  <div class="top-zone">
+    <div class="task">Собери снежинки с <span class="target">П</span></div>
+    <div class="level-label" id="levelLabel">Уровень 1: буквы</div>
+  </div>
+
+  <div class="game-field" id="gameField"></div>
+
+  <div class="bottom-zone">
+    <div class="sheep" id="sheep">🐑</div>
+    <div class="counters">
+      <div class="level-count" id="levelCounter">Уровень: 0/10</div>
+      <div class="total-count" id="totalCounter">Всего: 0</div>
+    </div>
+    <div class="snowman" id="snowman">
+      <div class="snowball top hidden" id="ballTop">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="carrot"></div>
+      </div>
+      <div class="snowball middle hidden" id="ballMiddle">
+        <span class="flake">❄️</span>
+      </div>
+      <div class="snowball bottom hidden" id="ballBottom">
+        <span class="flake">❄️</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay show" id="startOverlay">
+    <div class="big-sheep">🐑❄️</div>
+    <div class="overlay-title">Овечка и снежинки</div>
+    <div class="overlay-sub">Помоги овечке собрать снежинки с буквой П</div>
+    <button class="action-btn" id="startBtn">Начать</button>
+  </div>
+
+  <div class="overlay" id="levelOverlay">
+    <div class="big-sheep">🐑✨</div>
+    <div class="overlay-title" id="levelOverlayTitle">Уровень пройден!</div>
+    <div class="overlay-sub" id="levelOverlaySub">Ты собрал 10 снежинок</div>
+    <div class="btn-group">
+      <button class="action-btn secondary" id="repeatLevelBtn">Ещё раз</button>
+      <button class="action-btn" id="nextLevelBtn">Дальше</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="finalOverlay">
+    <div class="big-sheep">🐑⛄</div>
+    <div class="overlay-title">Ура! Ты собрал 30 снежинок!<br>Ты настоящий ловец снежинок!</div>
+    <button class="action-btn" id="restartBtn">Начать сначала</button>
+  </div>
+
+<script>
+  const LEVELS = [
+    { name: 'буквы', label: 'Уровень 1: буквы',
+      items: ['П', 'Б'], type: 'letter' },
+    { name: 'слоги', label: 'Уровень 2: слоги',
+      items: ['ПА', 'БА', 'ПО', 'БО', 'ПУ', 'БУ', 'ПИ', 'БИ', 'ПЫ', 'БЫ', 'ПЕ', 'БЕ',
+              'АП', 'УП', 'ИП', 'ОП', 'АБ', 'УБ', 'ИБ', 'ОБ'], type: 'letter' },
+    { name: 'слова', label: 'Уровень 3: слова',
+      items: ['ПОЛ', 'ПАПА', 'ПУХ', 'ПАР', 'ПИР', 'ПУЛЯ', 'ПОНИ',
+              'СУП', 'ЛАПА', 'ЛИПА', 'ТОПОР', 'СНОП',
+              'БОК', 'БАБА', 'БУК', 'БАНТ', 'БОБ', 'БЫК',
+              'ЛОБ', 'ГРИБ', 'ЗУБ', 'КУБ', 'ШУБА'], type: 'word' }
+  ];
+
+  const TARGET = 'П';
+  const CORRECT_TO_NEXT = 10;
+  const FALL_DURATION = 4000;
+  const SPAWN_INTERVAL = 1400;
+
+  let currentLevel = 0;
+  let correctInLevel = 0;
+  let totalCorrect = 0;
+  let totalAtLevelStart = 0;
+  let spawnTimer = null;
+  let activeSnowflakes = [];
+  let gameActive = false;
+
+  const gameField = document.getElementById('gameField');
+  const sheepEl = document.getElementById('sheep');
+  const levelCounter = document.getElementById('levelCounter');
+  const totalCounter = document.getElementById('totalCounter');
+  const levelLabel = document.getElementById('levelLabel');
+  const startOverlay = document.getElementById('startOverlay');
+  const levelOverlay = document.getElementById('levelOverlay');
+  const levelOverlayTitle = document.getElementById('levelOverlayTitle');
+  const levelOverlaySub = document.getElementById('levelOverlaySub');
+  const finalOverlay = document.getElementById('finalOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const repeatLevelBtn = document.getElementById('repeatLevelBtn');
+  const nextLevelBtn = document.getElementById('nextLevelBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const ballTop = document.getElementById('ballTop');
+  const ballMiddle = document.getElementById('ballMiddle');
+  const ballBottom = document.getElementById('ballBottom');
+
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  function playTone(freq, duration, type = 'sine', volume = 0.15) {
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+  function soundCorrect() {
+    playTone(880, 0.15, 'sine', 0.12);
+    setTimeout(() => playTone(1100, 0.15, 'sine', 0.1), 80);
+  }
+  function soundWrong() {
+    playTone(220, 0.25, 'sine', 0.25);
+    setTimeout(() => playTone(160, 0.3, 'sine', 0.2), 60);
+  }
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ru-RU';
+    u.rate = 0.9;
+    u.pitch = 1.1;
+    u.volume = 1;
+    window.speechSynthesis.speak(u);
+  }
+
+  function hasTarget(text) { return text.includes(TARGET); }
+  function randomItem() {
+    const level = LEVELS[currentLevel];
+    return level.items[Math.floor(Math.random() * level.items.length)];
+  }
+
+  function spawnDrop(x, y) {
+    const drop = document.createElement('div');
+    drop.className = 'drop';
+    drop.textContent = '💧';
+    drop.style.left = x + 'px';
+    drop.style.top = y + 'px';
+    gameField.appendChild(drop);
+    setTimeout(() => {
+      if (drop.parentNode) drop.parentNode.removeChild(drop);
+    }, 900);
+  }
+
+  function spawnSnowflake() {
+    if (!gameActive) return;
+    const level = LEVELS[currentLevel];
+    const text = randomItem();
+    const isWord = level.type === 'word';
+
+    let el;
+    if (isWord) {
+      el = document.createElement('div');
+      el.className = 'snowflake-word';
+      el.innerHTML = `<span class="emoji">❄️</span><span class="text">${text}</span>`;
+    } else {
+      el = document.createElement('div');
+      el.className = 'snowflake-letter';
+      el.innerHTML = `<span class="emoji">❄️</span><span class="text">${text}</span>`;
+    }
+
+    const fieldWidth = gameField.clientWidth;
+    const elWidth = isWord ? 160 : 90;
+    const leftPos = Math.random() * Math.max(0, fieldWidth - elWidth - 10) + 5;
+    el.style.left = leftPos + 'px';
+    el.style.top = '-100px';
+
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!gameActive) return;
+      if (el.classList.contains('tapped') || el.classList.contains('missed')) return;
+
+      const rect = el.getBoundingClientRect();
+      const fieldRect = gameField.getBoundingClientRect();
+      const dropX = rect.left - fieldRect.left + rect.width / 2 - 20;
+      const dropY = rect.top - fieldRect.top + rect.height / 2 - 20;
+
+      if (hasTarget(text)) {
+        el.classList.add('tapped');
+        soundCorrect();
+        sheepEl.classList.add('happy');
+        setTimeout(() => sheepEl.classList.remove('happy'), 400);
+        correctInLevel++;
+        totalCorrect++;
+        updateCounters();
+        updateProgress();
+      } else {
+        el.classList.add('tapped');
+        soundWrong();
+        spawnDrop(dropX, dropY);
+      }
+
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 400);
+    });
+
+    const removeTimeout = setTimeout(() => {
+      if (el.parentNode && !el.classList.contains('tapped')) {
+        el.classList.add('missed');
+        setTimeout(() => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 300);
+      }
+    }, FALL_DURATION);
+
+    el._removeTimeout = removeTimeout;
+    gameField.appendChild(el);
+    activeSnowflakes.push(el);
+  }
+
+  function updateCounters() {
+    levelCounter.textContent = `Уровень: ${correctInLevel}/${CORRECT_TO_NEXT}`;
+    totalCounter.textContent = `Всего: ${totalCorrect}`;
+  }
+
+  function updateProgress() {
+    if (correctInLevel >= CORRECT_TO_NEXT) {
+      gameActive = false;
+      clearInterval(spawnTimer);
+      clearSnowflakes();
+      if (currentLevel < LEVELS.length - 1) {
+        showLevelOverlay();
+      } else {
+        showFinalOverlay();
+      }
+    }
+  }
+
+  function showLevelOverlay() {
+    if (currentLevel === 0) {
+      ballTop.classList.remove('hidden');
+    } else if (currentLevel === 1) {
+      ballMiddle.classList.remove('hidden');
+    }
+    levelOverlayTitle.textContent = 'Уровень пройден!';
+    levelOverlaySub.textContent = 'Ты собрал 10 снежинок';
+    levelOverlay.classList.add('show');
+  }
+
+  function showFinalOverlay() {
+    ballBottom.classList.remove('hidden');
+    finalOverlay.classList.add('show');
+  }
+
+  function clearSnowflakes() {
+    activeSnowflakes.forEach(el => {
+      if (el._removeTimeout) clearTimeout(el._removeTimeout);
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+    activeSnowflakes = [];
+  }
+
+  function startSpawning() {
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnSnowflake();
+    spawnTimer = setInterval(spawnSnowflake, SPAWN_INTERVAL);
+  }
+
+  function startLevel(levelIndex) {
+    currentLevel = levelIndex;
+    correctInLevel = 0;
+    totalAtLevelStart = totalCorrect;
+    levelLabel.textContent = LEVELS[currentLevel].label;
+    updateCounters();
+    clearSnowflakes();
+    gameActive = true;
+    startSpawning();
+  }
+
+  function resetSnowman() {
+    ballTop.classList.add('hidden');
+    ballMiddle.classList.add('hidden');
+    ballBottom.classList.add('hidden');
+  }
+
+  function startGame() {
+    initAudio();
+    totalCorrect = 0;
+    totalAtLevelStart = 0;
+    resetSnowman();
+    startOverlay.classList.remove('show');
+    levelOverlay.classList.remove('show');
+    finalOverlay.classList.remove('show');
+    startLevel(0);
+  }
+
+  startBtn.addEventListener('click', () => {
+    startGame();
+    speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
+  });
+
+  repeatLevelBtn.addEventListener('click', () => {
+    levelOverlay.classList.remove('show');
+    totalCorrect = totalAtLevelStart;
+    updateCounters();
+    startLevel(currentLevel);
+  });
+
+  nextLevelBtn.addEventListener('click', () => {
+    levelOverlay.classList.remove('show');
+    startLevel(currentLevel + 1);
+  });
+
+  restartBtn.addEventListener('click', () => {
+    finalOverlay.classList.remove('show');
+    startGame();
+    speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
+  });
+</script>
+</body>
+</html>
