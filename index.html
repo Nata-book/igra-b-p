@@ -30,6 +30,13 @@
     padding: 8px;
     z-index: 10;
   }
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
   .task {
     font-size: 22px;
     color: #1a3a5c;
@@ -37,6 +44,24 @@
     text-align: center;
   }
   .task .target { color: #2e8b57; font-size: 26px; }
+  .speak-btn {
+    background: #ffffff;
+    border: 2px solid #a8c8e0;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    flex-shrink: 0;
+  }
+  .speak-btn:active {
+    transform: scale(0.92);
+    background: #eaf4fb;
+  }
   .level-label {
     font-size: 15px;
     color: #7a8b9a;
@@ -286,7 +311,10 @@
 <body>
 
   <div class="top-zone">
-    <div class="task">Собери снежинки с <span class="target">П</span></div>
+    <div class="task-row">
+      <div class="task">Собери снежинки с <span class="target">П</span></div>
+      <button class="speak-btn" id="speakTaskBtn" aria-label="Прослушать задание">🔊</button>
+    </div>
     <div class="level-label" id="levelLabel">Уровень 1: буквы</div>
   </div>
 
@@ -342,12 +370,12 @@
       items: ['П', 'Б'], type: 'letter', fallDuration: 4000 },
     { name: 'слоги', label: 'Уровень 2: слоги',
       items: ['ПА', 'БА', 'ПО', 'БО', 'ПУ', 'БУ', 'ПИ', 'БИ', 'ПЫ', 'БЫ', 'ПЕ', 'БЕ',
-              'АП', 'УП', 'ИП', 'ОП', 'АБ', 'УБ', 'ИБ', 'ОБ'], type: 'letter', fallDuration: 4000 },
+              'АП', 'УП', 'ИП', 'ОП', 'АБ', 'УБ', 'ИБ', 'ОБ'], type: 'letter', fallDuration: 4500 },
     { name: 'слова', label: 'Уровень 3: слова',
       items: ['ПОЛ', 'ПАПА', 'ПУХ', 'ПАР', 'ПИР', 'ПУЛЯ', 'ПОНИ',
               'СУП', 'ЛАПА', 'ЛИПА', 'ТОПОР', 'СНОП',
               'БОК', 'БАБА', 'БУК', 'БАНТ', 'БОБ', 'БЫК',
-              'ЛОБ', 'ГРИБ', 'ЗУБ', 'КУБ', 'ШУБА'], type: 'word', fallDuration: 6000 } // 6 секунд для слов
+              'ЛОБ', 'ГРИБ', 'ЗУБ', 'КУБ', 'ШУБА'], type: 'word', fallDuration: 6500 }
   ];
 
   const TARGET = 'П';
@@ -379,10 +407,16 @@
   const ballTop = document.getElementById('ballTop');
   const ballMiddle = document.getElementById('ballMiddle');
   const ballBottom = document.getElementById('ballBottom');
+  const speakTaskBtn = document.getElementById('speakTaskBtn');
 
   let audioCtx = null;
   function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
   }
   function playTone(freq, duration, type = 'sine', volume = 0.15) {
     if (!audioCtx) return;
@@ -391,12 +425,14 @@
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    const startTime = audioCtx.currentTime + 0.01;
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
   }
   function soundCorrect() {
     playTone(880, 0.15, 'sine', 0.12);
@@ -458,8 +494,6 @@
     const leftPos = Math.random() * Math.max(0, fieldWidth - elWidth - 10) + 5;
     el.style.left = leftPos + 'px';
     el.style.top = '-100px';
-    
-    // Устанавливаем индивидуальную скорость анимации
     el.style.animationDuration = (level.fallDuration / 1000) + 's';
 
     el.addEventListener('click', (e) => {
@@ -583,6 +617,8 @@
   }
 
   startBtn.addEventListener('click', () => {
+    initAudio();
+    playTone(440, 0.01, 'sine', 0.01);
     startGame();
     speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
   });
@@ -603,6 +639,17 @@
     finalOverlay.classList.remove('show');
     startGame();
     speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
+  });
+
+  speakTaskBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (currentLevel === 0) {
+      speak('Собери снежинки с буквой П. Нажимай на снежинки, где есть П.');
+    } else if (currentLevel === 1) {
+      speak('Собери снежинки со слогами, где есть буква П.');
+    } else {
+      speak('Собери снежинки со словами, где есть буква П.');
+    }
   });
 </script>
 </body>
