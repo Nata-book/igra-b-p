@@ -9,7 +9,7 @@
   body {
     font-family: 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
     background: linear-gradient(180deg, #d6eaf8 0%, #eaf4fb 60%, #f5f0e8 100%);
-    height: 100dvh; /* Динамическая высота для мобильных браузеров */
+    height: 100dvh;
     width: 100vw;
     position: fixed;
     top: 0;
@@ -56,7 +56,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    animation: fall 4s linear forwards;
+    animation: fall linear forwards;
   }
   .snowflake-letter .emoji {
     position: absolute;
@@ -81,7 +81,7 @@
     border-radius: 40px;
     padding: 6px 14px 6px 6px;
     cursor: pointer;
-    animation: fall 4s linear forwards;
+    animation: fall linear forwards;
     box-shadow: 0 4px 10px rgba(0,0,0,0.08);
   }
   .snowflake-word .emoji { font-size: 26px; line-height: 1; }
@@ -339,20 +339,19 @@
 <script>
   const LEVELS = [
     { name: 'буквы', label: 'Уровень 1: буквы',
-      items: ['П', 'Б'], type: 'letter' },
+      items: ['П', 'Б'], type: 'letter', fallDuration: 4000 },
     { name: 'слоги', label: 'Уровень 2: слоги',
       items: ['ПА', 'БА', 'ПО', 'БО', 'ПУ', 'БУ', 'ПИ', 'БИ', 'ПЫ', 'БЫ', 'ПЕ', 'БЕ',
-              'АП', 'УП', 'ИП', 'ОП', 'АБ', 'УБ', 'ИБ', 'ОБ'], type: 'letter' },
+              'АП', 'УП', 'ИП', 'ОП', 'АБ', 'УБ', 'ИБ', 'ОБ'], type: 'letter', fallDuration: 4000 },
     { name: 'слова', label: 'Уровень 3: слова',
       items: ['ПОЛ', 'ПАПА', 'ПУХ', 'ПАР', 'ПИР', 'ПУЛЯ', 'ПОНИ',
               'СУП', 'ЛАПА', 'ЛИПА', 'ТОПОР', 'СНОП',
               'БОК', 'БАБА', 'БУК', 'БАНТ', 'БОБ', 'БЫК',
-              'ЛОБ', 'ГРИБ', 'ЗУБ', 'КУБ', 'ШУБА'], type: 'word' }
+              'ЛОБ', 'ГРИБ', 'ЗУБ', 'КУБ', 'ШУБА'], type: 'word', fallDuration: 6000 } // 6 секунд для слов
   ];
 
   const TARGET = 'П';
   const CORRECT_TO_NEXT = 10;
-  const FALL_DURATION = 4000;
   const SPAWN_INTERVAL = 1400;
 
   let currentLevel = 0;
@@ -459,6 +458,9 @@
     const leftPos = Math.random() * Math.max(0, fieldWidth - elWidth - 10) + 5;
     el.style.left = leftPos + 'px';
     el.style.top = '-100px';
+    
+    // Устанавливаем индивидуальную скорость анимации
+    el.style.animationDuration = (level.fallDuration / 1000) + 's';
 
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -497,7 +499,7 @@
           if (el.parentNode) el.parentNode.removeChild(el);
         }, 300);
       }
-    }, FALL_DURATION);
+    }, level.fallDuration);
 
     el._removeTimeout = removeTimeout;
     gameField.appendChild(el);
